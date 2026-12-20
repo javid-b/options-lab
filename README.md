@@ -104,4 +104,3 @@ npm run build      # writes frontend/dist, served by the backend
   live services from the build environment, so the first live call happens on your machine. If an adapter fails, the
   error is shown and the next provider is tried.
 * See `ARCHITECTURE.md` for methods and `FEATURES.md` for exactly what is and is not implemented.
-# options-lab
