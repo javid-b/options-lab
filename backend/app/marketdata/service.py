@@ -117,7 +117,8 @@ class MarketDataService:
                 env = {"data": to_dict(data), "provider": pid, "provider_name": p.name,
                        "quality": p.quality.value, "as_of": now_utc(), "cached": False, "stale": False,
                        "warnings": warnings}
-                self.cache.set(key, env, ttl)
+                if env["data"] not in ([], {}, None):  # an empty answer is not worth keeping
+                    self.cache.set(key, env, ttl)
                 return env
             except SymbolNotFound as e:
                 not_found = e
@@ -152,6 +153,8 @@ class MarketDataService:
         env = self._call("expirations", "expirations", (symbol.upper(),), TTL["expirations"])
         today = self.today()
         env["data"] = [e for e in env["data"] if date.fromisoformat(e) >= today]
+        if not env["data"]:
+            raise ProviderError(f"{env['provider_name']} returned no current option expirations for {symbol.upper()}.")
         return env
 
     def dividend_yield(self, symbol: str) -> tuple[float, str]:

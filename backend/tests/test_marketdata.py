@@ -320,3 +320,52 @@ def test_enrich_chain_recovers_iv_and_flags():
     assert "low_open_interest" in by_k[110]["liquidity_flags"]
     assert "no_two_sided_quote" in by_k[120]["liquidity_flags"] and by_k[120]["iv_source"] == "provider"
     assert 0.4 < by_k[100]["greeks"]["delta"] < 0.65
+
+
+# ------------------------- Yahoo empty option replies (cloud servers) ------
+class EmptyOptionsTicker(FakeTicker):
+    def __init__(self, sym):
+        super().__init__(sym)
+        self.options = ()
+
+    def option_chain(self, exp):
+        e = pd.DataFrame()
+        return type("C", (), {"calls": e, "puts": e})
+
+
+class EmptyOptionsYF(FakeYF):
+    Ticker = EmptyOptionsTicker
+
+
+def test_yahoo_empty_options_is_an_error_not_no_options(monkeypatch):
+    import time as _t
+    monkeypatch.setattr(_t, "sleep", lambda s: None)
+    p = YahooProvider(yf_module=EmptyOptionsYF)
+    assert p.quote("FAKE").price == 250.0          # quotes still work
+    with pytest.raises(ProviderError, match="cloud servers"):
+        p.expirations("FAKE")
+    with pytest.raises(ProviderError, match="empty option chain"):
+        p.chain("FAKE", "2026-02-20")
+
+
+def test_empty_expirations_fall_through_and_are_not_cached(tmp_path, monkeypatch):
+    import time as _t
+    monkeypatch.setattr(_t, "sleep", lambda s: None)
+    state = {"yahoo": YahooProvider(yf_module=EmptyOptionsYF)}
+
+    def factory(pid):
+        if pid == "yahoo":
+            return state["yahoo"]
+        if pid == "simulated":
+            return SimulatedProvider()
+        return None
+    svc = MarketDataService({"primary": "yahoo", "fallbacks": []}, None, Cache(tmp_path / "c.db"),
+                            provider_factory=factory)
+    with pytest.raises(ProviderError, match="no option expirations"):
+        svc.expirations("FAKE")
+    # Yahoo recovers: the earlier empty answer must not be served from cache
+    state["yahoo"] = YahooProvider(yf_module=FakeYF)
+    svc.providers["yahoo"] = state["yahoo"]
+    monkeypatch.setattr(svc, "today", lambda: date(2026, 1, 5))
+    env = svc.expirations("FAKE")
+    assert env["data"] == ["2026-02-20", "2026-03-20"] and env["provider"] == "yahoo"

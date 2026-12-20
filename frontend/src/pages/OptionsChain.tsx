@@ -103,6 +103,7 @@ export default function OptionsChain() {
         </div>
       </Card>
       <ErrorBox error={exps.error || ch.error} />
+      {exps.loading && symbol && <div className="muted" style={{ fontSize: 11 }}>Loading option expirations for {symbol}…</div>}
       <Warnings items={ch.data?.warnings} />
       <Loading on={ch.loading} />
       {ch.data && (

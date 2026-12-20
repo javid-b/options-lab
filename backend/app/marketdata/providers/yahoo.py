@@ -33,7 +33,8 @@ class YahooProvider(MarketDataProvider):
                 raise ProviderError("yfinance is not installed") from e
         self.yf = yf_module
 
-    def _ticker(self, symbol):
+    def _ticker(self, symbol, fresh: bool = False):
+        # A new Ticker object issues a new request; yfinance manages the cookie/crumb session itself.
         return self.yf.Ticker(symbol)
 
     def search(self, query):
@@ -92,17 +93,34 @@ class YahooProvider(MarketDataProvider):
                            fnum(row["Close"]), fnum(row.get("Volume"))))
         return out
 
+    EMPTY_OPTIONS_HINT = ("Yahoo often withholds option data from cloud servers (it works from home networks). "
+                          "On a server, add a Tradier key (OPTIONS_LAB_TRADIER_KEY) or another options provider.")
+
     def expirations(self, symbol):
+        """Yahoo answers a blocked or throttled options request with an empty list, not an error.
+        An empty list is therefore treated as a failure (retried once with a fresh session) so that the
+        next provider is tried and the user sees why - never shown as 'this symbol has no options'."""
+        import time
         try:
-            return list(self._ticker(symbol).options)
+            exps = list(self._ticker(symbol).options)
+            if not exps:
+                time.sleep(1.0)
+                exps = list(self._ticker(symbol, fresh=True).options)
         except Exception as e:
             raise ProviderError(f"Yahoo expirations failed: {e}") from e
+        if not exps:
+            raise ProviderError(f"Yahoo returned no option expirations for {symbol.upper()}. Either the symbol has "
+                                f"no listed options, or {self.EMPTY_OPTIONS_HINT}")
+        return exps
 
     def chain(self, symbol, expiration):
         try:
             ch = self._ticker(symbol).option_chain(expiration)
         except Exception as e:
             raise ProviderError(f"Yahoo option chain failed: {e}") from e
+        if (ch.calls is None or ch.calls.empty) and (ch.puts is None or ch.puts.empty):
+            raise ProviderError(f"Yahoo returned an empty option chain for {symbol.upper()} {expiration}. "
+                                + self.EMPTY_OPTIONS_HINT)
         out = []
         for typ, df in (("call", ch.calls), ("put", ch.puts)):
             for _, r in df.iterrows():

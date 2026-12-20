@@ -159,6 +159,9 @@ export default function StrategyBuilder() {
             {busy ? "Loading…" : "Load template"}</button>
         </div>
         <ErrorBox error={exps.error} />
+        {exps.loading && symbol && <div className="muted mt" style={{ fontSize: 11 }}>Loading option expirations for {symbol}…</div>}
+        {!exps.error && !exps.loading && exps.data && !expList.length &&
+          <div className="alert err mt">No option expirations were returned for {symbol}, so templates cannot be loaded.</div>}
       </Card>
 
       <Card title="Legs" className="mb" right={
