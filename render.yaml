@@ -1,0 +1,29 @@
+# Render Blueprint: New > Blueprint > pick this repository.
+# You will be asked for the values marked sync: false.
+services:
+  - type: web
+    name: options-lab-api
+    runtime: docker
+    plan: free
+    region: frankfurt          # change to the region nearest to you (oregon, ohio, virginia, frankfurt, singapore)
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: OPTIONS_LAB_API_TOKEN       # access token for the web UI and the mobile app
+        generateValue: true
+      - key: OPTIONS_LAB_DB_URL          # Neon connection string (postgresql://...?sslmode=require)
+        sync: false
+      - key: OPTIONS_LAB_CORS_ORIGINS    # optional: browser origins of a web build of the mobile app
+        sync: false
+      - key: OPTIONS_LAB_MAX_PATHS       # free instance: 512 MB RAM, 0.1 CPU
+        value: "10000"
+      - key: OPTIONS_LAB_MAX_BACKTEST_YEARS
+        value: "10"
+      - key: OPTIONS_LAB_MAX_OPT_COMBOS  # walk-forward optimisation is slow on 0.1 CPU; raise on a paid instance
+        value: "12"
+      # Optional market-data keys (Yahoo often rate-limits cloud servers):
+      - key: OPTIONS_LAB_TRADIER_KEY
+        sync: false
+      - key: OPTIONS_LAB_MASSIVE_KEY
+        sync: false
