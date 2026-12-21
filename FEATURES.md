@@ -130,7 +130,8 @@ Shares the desktop data layer (API client, account store, formatting) and chart 
 | Strategy comparison: market-view presets or chosen templates, optional draft; expected P&L, both POPs, capital, max P/L, expected shortfall, payoff overlay, rankings | ✅ | |
 | Backtesting: run rule templates with editable DTE, delta, profit target, stop, exit DTE, contracts, period, capital, IV proxy; saved runs; full result view | ✅ | rule builder (entry filters, custom legs), rule comparison and optimisation/walk-forward are desktop-only |
 | Portfolio risk: limits status, beta-weighted delta, VaR/ES 1/horizon/10 days + histogram, correlated stress, historical replays, betas | ✅ | risk-limit editing is desktop-only |
-| Native iOS/Android store apps | ⬜ | possible later by wrapping /m/ (e.g. Capacitor); Apple charges a developer fee |
+| Android app (APK, side-loaded): full-screen phone interface, launcher icon, Back button, offline/retry screen, server-address setting | ✅ | built by GitHub Actions; signature and manifest verified; not yet run on a physical device by me |
+| iPhone native app | ⬜ | requires an Apple developer account ($99/year) and a Mac; use Add to Home Screen meanwhile |
 
 ## Known limitations
 * 0DTE options are valued with a quarter-day remaining for IV and Greeks.

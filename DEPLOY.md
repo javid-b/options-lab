@@ -86,6 +86,18 @@ with the same access token, then install it:
 * Android (Chrome): menu ⋮ → **Install app** / **Add to Home screen**.
 It opens full-screen like an app and uses the same accounts and positions as the desktop version.
 
+## Android app (APK)
+`android/` is a small native app (a full-screen WebView of `/m/` on your server; no data stored in the app beyond the
+sign-in token). GitHub Actions builds it when `android/` changes (or manually: Actions → Android APK → Run workflow)
+and publishes the signed file to the branch `android-apk` as `OptionsLab.apk`, plus `build.log`.
+
+Install: copy the APK to the phone, open it, allow "Install unknown apps" for the app you opened it with, install.
+Updates: newer builds have a higher version number and the same signing key, so they install over the old one.
+The signing key is `android/keystore/optionslab.p12` (password in `android/app/build.gradle`), kept in this private
+repository for personal side-loading only; anyone with it could sign an update, so keep the repository private.
+Server address: built in as the Render address; change it in the app (More → App settings, or the screen shown when
+the server cannot be reached). Only https:// addresses are accepted.
+
 ## For a separate mobile client (API details)
 * Base URL: `https://<your-service>.onrender.com/api`, header `Authorization: Bearer <token>`.
 * `GET /api/meta` (no token) returns the API version, whether a token is required and the server's compute caps.
