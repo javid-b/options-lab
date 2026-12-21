@@ -13,7 +13,7 @@ RUN npm run build
 # --- 2. Python API ---------------------------------------------------------------
 FROM python:3.13-slim
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1 \
-    OPTIONS_LAB_DATA=/app/data OPTIONS_LAB_KEYS_FROM_ENV_ONLY=1 \
+    OPTIONS_LAB_DATA=/app/data OPTIONS_LAB_KEYS_FROM_ENV_ONLY=1 OPTIONS_LAB_OPTIONS_SOURCE=modelled \
     OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
 WORKDIR /app
 COPY backend/requirements.txt backend/requirements.txt

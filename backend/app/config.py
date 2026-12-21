@@ -52,6 +52,11 @@ DEFAULT_SETTINGS = {
             "alphavantage": {"premium": False},
         },
         "dividend_overrides": {},
+        # Where option chains come from:
+        #   "provider" - download quotes from the data provider (Yahoo works from home networks), or
+        #   "modelled" - compute them from the live underlying price (for cloud servers Yahoo refuses option data to).
+        "options_source": os.environ.get("OPTIONS_LAB_OPTIONS_SOURCE", "provider"),
+        "modelled_spread_pct": 0.03,   # modelled bid/ask: half-spread = 1.5% of mid + $0.01 (min $0.01)
     },
     "synthetic_instruments": {
         "DEMO": {"name": "Demo synthetic ETF (simulated)", "spot": 100.0, "iv": 0.22, "skew": 0.12,

@@ -105,6 +105,10 @@ export default function OptionsChain() {
       <ErrorBox error={exps.error || ch.error} />
       {exps.loading && symbol && <div className="muted" style={{ fontSize: 11 }}>Loading option expirations for {symbol}…</div>}
       <Warnings items={ch.data?.warnings} />
+      {ch.data?.model && <div className="muted mb" style={{ fontSize: 11 }}>
+        Model inputs: ATM IV {pct(ch.data.model.atm_iv, 1)} at {ch.data.model.days} days · 30-day level {pct(ch.data.model.sigma_30d, 1)} from {ch.data.model.sigma_30d_source} ·
+        long-run {pct(ch.data.model.sigma_long, 1)} (1-year realised {pct(ch.data.model.rv252, 1)} × {num(ch.data.model.vrp, 2)}) · skew {num(ch.data.model.skew, 2)}
+      </div>}
       <Loading on={ch.loading} />
       {ch.data && (
         <Card>

@@ -177,7 +177,24 @@ Rankings cover six criteria. Risk/reward = E[P&L] / |expected shortfall of the w
   ranks on in-sample only and reports out-of-sample results, the IS winner's OOS rank and the IS/OOS score correlation.
   Walk-forward re-optimises on each training window and chains the unseen test windows, against the un-optimised rule.
 
-## 9. Market data providers (pricing re-checked December 2026)
+## 9. Modelled option chains (Settings → Market data → Option prices)
+Two modes. **Download**: chains come from the provider chain (Yahoo, Tradier, ...). **Modelled**: for environments
+where no option quotes can be obtained (Yahoo refuses option data to cloud servers). Inputs that remain real: share
+price, daily history, dividends, Cboe volatility indices. Modelled parts:
+* expirations: weekly Fridays (8), monthly third Fridays (12), January LEAPS (+1, +2 years), daily for SPY/QQQ/IWM;
+  holiday Fridays move to the prior trading day; whether a symbol actually lists options is not known;
+* 30-day ATM IV: ^VIX (S&P 500 ETFs), ^VXN (QQQ), ^RVX (IWM), ^VXD (DIA); otherwise
+  (0.6·RV20 + 0.4·RV60) × 1.10; long-run level RV252 × 1.10; bounds 5 %–250 %;
+* term structure σ(T) = σ_LR + (σ_30 − σ_LR)·min(√(30/days), 2.5);
+* smile σ(K) = σ_ATM·(1 − s·k + 0.25·s·k²), k = ln(K/F)/√T, s = 0.15 for index ETFs, 0.08 otherwise;
+* strikes on the standard increments ($0.5/$1/$5/$10 by price), ±max(20 %, 4σ√T), at most ~120 per side;
+* price: BAW American with the projected dividend yield; bid/ask = mid ∓ (1.5 % of mid + $0.01), rounded outward;
+* volume, open interest: null.
+Responses carry quality `modelled` and the parameters used (`model`), shown on the Options Chain page. Fills,
+marks and P&L on such chains are therefore model-based. The Simulated provider keeps its own model and ignores this
+setting.
+
+## 10. Market data providers (pricing re-checked December 2026)
 
 | Provider | Stocks/ETFs | Option chains | Greeks/IV | History | Cost | Notes |
 |---|---|---|---|---|---|---|

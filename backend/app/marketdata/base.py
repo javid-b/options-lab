@@ -19,6 +19,7 @@ class DataQuality(str, Enum):
     HISTORICAL = "historical"
     SIMULATED = "simulated"        # synthetic instrument / model-generated
     RECONSTRUCTED = "reconstructed"  # model price built from historical underlying data
+    MODELLED = "modelled"          # model option price built from the live underlying price (no option quotes)
 
 
 class ProviderError(Exception):

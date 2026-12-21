@@ -45,6 +45,8 @@ function TopBar() {
           <span className="sec">Data:</span>
           <span>{primary.name}</span>
           <span className={"badge q-" + primary.quality}>{primary.quality.replace(/_/g, " ")}</span>
+          {prov.options_source === "modelled" && <span className="badge q-modelled"
+            title="Option prices are computed from the live share price with a model volatility surface, not downloaded quotes (Settings → Market data).">options: modelled</span>}
         </span>
       )}
       <span className="muted" style={{ fontSize: 11 }}>Virtual money only · not a brokerage</span>

@@ -94,7 +94,7 @@ class YahooProvider(MarketDataProvider):
         return out
 
     EMPTY_OPTIONS_HINT = ("Yahoo often withholds option data from cloud servers (it works from home networks). "
-                          "On a server, add a Tradier key (OPTIONS_LAB_TRADIER_KEY) or another options provider.")
+                          "On a server, switch Settings > Market data > Option prices to 'Modelled'.")
 
     def expirations(self, symbol):
         """Yahoo answers a blocked or throttled options request with an empty list, not an error.

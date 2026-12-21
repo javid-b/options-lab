@@ -101,6 +101,13 @@ Legend: ✅ implemented and tested · 🟡 partially implemented (limitation sta
 | Compute caps for small instances (reject, never reduce) | ✅ | |
 | Multiple users / per-user accounts | ⬜ | one portfolio per server |
 
+## Option prices without a quote source
+| Feature | Status | Notes |
+|---|---|---|
+| Settings switch: download chains from provider / modelled from live share price | ✅ | server image defaults to modelled |
+| Modelled chains: listing schedule, vol-index or realised-vol ATM level, term structure, skew, BAW prices, modelled spread | ✅ | labelled MODELLED; no volume/OI; inputs shown on the chain page |
+| Real option quotes on the free cloud server | ⬜ | no free source reachable from a data centre for non-US users (see DEPLOY.md) |
+
 ## Known limitations
 * 0DTE options are valued with a quarter-day remaining for IV and Greeks.
 * American Greeks are finite differences on BAW (or read from the tree for the binomial model).

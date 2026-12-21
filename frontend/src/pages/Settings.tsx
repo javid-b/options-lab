@@ -42,6 +42,19 @@ export default function Settings() {
       {msg && <div className="alert ok">{msg}</div>}
       {tab === "data" && (
         <>
+          <Card className="mb" title="Option prices">
+            <Seg value={md.options_source || "provider"} onChange={(v) => save({ ...s, market_data: { ...md, options_source: v } })}
+              options={[{ value: "provider", label: "Download from data provider (Yahoo)" },
+                        { value: "modelled", label: "Modelled from live share price" }]} />
+            <div className="muted mt" style={{ fontSize: 11 }}>
+              <b>Download</b>: option chains (bid/ask, volume, open interest) come from the providers below. Use this when the app runs on a
+              computer at home: Yahoo usually refuses option data to cloud servers.<br />
+              <b>Modelled</b>: share price, history and dividends are still real, but option prices are computed: expirations follow the standard
+              listing schedule, at-the-money volatility comes from the matching Cboe volatility index (^VIX, ^VXN, ^RVX, ^VXD) or recent realised
+              volatility × {"1.10"}, plus a skew and term structure, priced as American options with a modelled bid/ask (half-spread 1.5% of mid + $0.01).
+              Volume and open interest are not shown. Everything is labelled MODELLED. Not used for Simulated instruments, which have their own model.
+            </div>
+          </Card>
           <Card className="mb" title="Provider selection">
             <div className="row mb">
               <label className="f">Primary provider<select value={md.primary} onChange={(e) => setMd("primary", e.target.value)}>

@@ -112,7 +112,7 @@ label.chk { display: inline-flex; align-items: center; gap: 6px; color: var(--te
 .q-delayed { color: #ffd27a; border-color: #6b5422; background: #2a2212; }
 .q-end_of_day, .q-historical, .q-settlement { color: #a9c7f5; border-color: #2c4a77; background: #141f30; }
 .q-simulated { color: #c4b8ff; border-color: #4b3f8c; background: #1d1933; }
-.q-model, .q-reconstructed { color: #ffb38a; border-color: #7a4325; background: #2c1a10; }
+.q-model, .q-reconstructed, .q-modelled { color: #ffb38a; border-color: #7a4325; background: #2c1a10; }
 .q-unavailable, .q-stale { color: #ff9c9c; border-color: #7a2c2d; background: #2c1414; }
 
 .alert { border-radius: 6px; padding: 8px 10px; font-size: 12px; margin-bottom: 8px; border: 1px solid; }

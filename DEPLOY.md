@@ -53,13 +53,18 @@ git push -u origin main
 Check: `https://<your-service>.onrender.com/api/meta` must show `"auth_required": true`.
 
 ## Market data on a server
-Yahoo Finance often rate-limits or blocks requests from cloud data centres (HTTP 429). If quotes fail on the
-server, the error is shown, and the app moves to the next provider you have configured. It never switches to
-simulated data silently. Options:
-* add a Tradier or Massive (Polygon) key as an environment variable on Render (Settings → Market data in the app
-  shows which provider answered; keys cannot be typed into the app on a server, by design);
-* use the built-in simulated instruments for practice;
-* keep running the desktop version locally for Yahoo data.
+Yahoo gives a cloud server share prices, history and dividends, but usually refuses it option chains (it returns an
+empty list). Cboe's public delayed-quote files are also blocked from data-centre addresses, and the free plans of
+Alpha Vantage, Massive and Market Data App do not include usable option chains. Tradier's free sandbox is limited to
+US residents.
+
+The server image therefore starts with **Settings → Market data → Option prices = Modelled**: real share price,
+history and dividends; option prices computed by the app's model (see `ARCHITECTURE.md`, "Modelled option chains"),
+labelled MODELLED everywhere, with no volume or open interest.
+
+If the backend is later run on a computer at home (Docker or `start.sh`, reachable from the phone through a tunnel
+such as Cloudflare Tunnel), switch Option prices to **Download from data provider** to use real Yahoo chains.
+Provider keys (Tradier, Massive, ...) are set as environment variables on the server, never typed into the app.
 
 ## Environment variables
 | Variable | Purpose |
@@ -70,6 +75,7 @@ simulated data silently. Options:
 | `OPTIONS_LAB_MAX_PATHS`, `OPTIONS_LAB_MAX_BACKTEST_YEARS`, `OPTIONS_LAB_MAX_OPT_COMBOS` | compute caps; larger requests are rejected with a message, never silently reduced |
 | `OPTIONS_LAB_KEYS_FROM_ENV_ONLY` | `1` in the container: provider keys come from environment variables |
 | `OPTIONS_LAB_<PROVIDER>_KEY` | provider keys (`TRADIER`, `MASSIVE`, `ALPHAVANTAGE`, `FMP`) |
+| `OPTIONS_LAB_OPTIONS_SOURCE` | default for Option prices when not set in the app: `modelled` (server image) or `provider` |
 | `OPTIONS_LAB_SERVE_FRONTEND` | `0` for an API-only server |
 | `OPTIONS_LAB_API_DOCS` | `0` hides `/docs` and `/openapi.json` |
 

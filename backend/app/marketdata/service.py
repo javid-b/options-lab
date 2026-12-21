@@ -149,7 +149,20 @@ class MarketDataService:
     def history(self, symbol: str, start: date, end: date):
         return self._call("history", "history", (symbol.upper(), start, end), TTL["history"])
 
+    # ------------------------------------------------------ options source --
+    @property
+    def options_source(self) -> str:
+        """'modelled' only applies to real instruments; the simulated provider already models its own chains."""
+        src = self.config.get("options_source", "provider")
+        return "modelled" if src == "modelled" and self.primary != "simulated" else "provider"
+
+    def _modelled(self):
+        from .modelled import ModelledOptions
+        return ModelledOptions(self, spread_pct=float(self.config.get("modelled_spread_pct", 0.03)))
+
     def expirations(self, symbol: str):
+        if self.options_source == "modelled":
+            return self._modelled().expirations(symbol)
         env = self._call("expirations", "expirations", (symbol.upper(),), TTL["expirations"])
         today = self.today()
         env["data"] = [e for e in env["data"] if date.fromisoformat(e) >= today]
@@ -181,7 +194,10 @@ class MarketDataService:
         return {"symbol": symbol.upper(), "history": hist[-12:], **proj, "source": src, "quality": quality}
 
     def chain(self, symbol: str, expiration: str, model: str = "baw"):
-        env = self._call("chain", "chain", (symbol.upper(), expiration), TTL["chain"])
+        if self.options_source == "modelled":
+            env = self._modelled().chain(symbol, expiration)
+        else:
+            env = self._call("chain", "chain", (symbol.upper(), expiration), TTL["chain"])
         q = self.quote(symbol)
         spot = q["data"]["price"]
         r, _ = self._rates()
@@ -205,6 +221,7 @@ class MarketDataService:
                 d["active"] = pid in self.chain_order("quote") or pid == self.primary
             rows.append(d)
         return {"primary": self.primary, "fallbacks": self.config.get("fallbacks", []), "providers": rows,
+                "options_source": self.options_source,
                 "cache": self.cache.stats(),
                 "key_storage": self.secrets.backend if self.secrets else None}
 

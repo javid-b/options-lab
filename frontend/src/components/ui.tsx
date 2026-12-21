@@ -29,7 +29,7 @@ export function Stat({ label, value, hint, tone }: { label: React.ReactNode; val
 
 const QLABEL: Record<string, string> = {
   realtime: "Real-time", delayed: "Delayed", end_of_day: "End of day", historical: "Historical",
-  simulated: "Simulated", reconstructed: "Reconstructed", model: "Model price", unavailable: "Unavailable",
+  simulated: "Simulated", reconstructed: "Reconstructed", modelled: "Modelled", model: "Model price", unavailable: "Unavailable",
   settlement: "Settlement", stale: "Stale",
 };
 
