@@ -69,7 +69,9 @@ PostgreSQL: set `OPTIONS_LAB_DB_URL=postgresql+psycopg://user:pass@host/db` and 
 
 ## 5. Phone app
 The same server also serves a phone interface at `/m/` (installable from the browser: "Add to Home Screen").
-Phones that open the main address are redirected there. Source: `mobile/` (React + TypeScript, shares
+Phones that open the main address are redirected there. It covers trading, portfolio, chain, scenarios,
+Monte Carlo, fast-forward sessions, strategy comparison, backtests and portfolio risk; large editors (custom regimes,
+backtest rule builder/optimiser, risk-limit and provider settings) stay in the desktop version. Source: `mobile/` (React + TypeScript, shares
 `frontend/src/lib` and the chart components). Build: `cd mobile && npm install && npm run build`.
 
 ## 6. Publishing online

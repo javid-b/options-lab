@@ -190,6 +190,10 @@ export default function Trade() {
             <div className="kv mt"><span className="sec">Collateral ({String(analysis.margin.method).replace(/_/g, " ")})</span><b className="mono">{money(analysis.margin.requirement, 0)}</b></div>
             <div className="muted tiny">Model {String(analysis.model).toUpperCase()} · r {pct(analysis.r, 2)} · dividend yield {pct(analysis.dividend_yield, 2)}</div>
           </div>
+          <div className="row mb">
+            <button className="grow" onClick={() => nav("/scenario")}>Scenarios</button>
+            <button className="grow" onClick={() => nav("/simulate?tab=mc")}>Monte Carlo</button>
+          </div>
           <button className="primary block" disabled={!accountId} onClick={() => setOrder(true)}>Review order…</button>
         </>
       )}

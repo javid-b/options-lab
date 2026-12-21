@@ -38,6 +38,11 @@ export default function Portfolio() {
               <Stat k="Collateral" v={money(d.account.cash_reserved, 0)} h={`margin use ${pct(d.account.margin_utilization, 1)}`} />
             </div>
             <div className="mt" /><GreeksRow g={d.greeks} />
+            <div className="row mt">
+              <button className="sm grow" onClick={() => nav("/risk")}>Risk analysis</button>
+              <button className="sm grow" onClick={() => nav("/simulate?tab=mc")}>Monte Carlo</button>
+              <button className="sm grow" onClick={() => nav("/simulate?tab=ff")}>Fast-forward</button>
+            </div>
           </div>
           <Warn items={d.warnings} />
           {d.settlement_events?.length > 0 && <div className="alert info">Settled at expiration: {d.settlement_events.map((e: any) => `${e.event} (settle ${num(e.settlement, 2)})`).join(", ")}</div>}

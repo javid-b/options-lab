@@ -347,7 +347,7 @@ function FastForward() {
             <Card title="Events (expiration, exercise, assignment, dividends)">
               {!events.length && <div className="muted">No events yet.</div>}
               <table className="t"><tbody>{events.slice().reverse().map((e, i) => (
-                <tr key={i}><td className="l">{e.date}</td><td className="l txt">{e.event.replace(/_/g, " ")}</td>
+                <tr key={i}><td className="l">{e.date}</td><td className="l txt" title={e.reason || ""}>{e.event.replace(/_/g, " ")}{e.strike ? ` · ${e.side === "buy" ? "long" : "short"} ${e.quantity ?? ""} ${e.symbol ?? ""} ${e.strike} ${e.option_type}` : e.symbol ? ` ${e.symbol}` : ""}</td>
                   <td>{e.event === "dividend" ? `${money(e.cash_flow, 2, true)} (${num(e.amount, 2)}/sh)` : `@ ${num(e.settlement, 2)}`}{e.shares && e.event !== "dividend" ? ` · ${e.shares > 0 ? "+" : ""}${e.shares} sh` : ""}</td></tr>
               ))}</tbody></table>
             </Card>

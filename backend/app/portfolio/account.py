@@ -32,6 +32,13 @@ def pos_to_leg(p: PositionLeg) -> Leg:
                symbol=p.symbol, contract_symbol=p.contract_symbol, meta={"id": p.id})
 
 
+def _leg_desc(p, quantity=None) -> dict:
+    """Identifies the contract in settlement / exercise events (shown in session event lists)."""
+    return {"leg_id": p.id, "symbol": p.symbol, "side": p.side, "option_type": p.option_type, "strike": p.strike,
+            "expiration": p.expiration.isoformat() if hasattr(p.expiration, "isoformat") else p.expiration,
+            "quantity": quantity if quantity is not None else p.quantity}
+
+
 class AccountService:
     def __init__(self, db, settings: dict, context_for):
         self.db = db
@@ -570,8 +577,8 @@ class AccountService:
                                f"underlying {S:.2f}; {'+' if delta_sh > 0 else ''}{delta_sh:.0f} shares at strike {p.strike}"))
         self._apply_stock(account, strat, delta_sh, S, day,
                           note=f"{'early ' if early else ''}{status} {p.option_type} {p.strike} (underlying {S:.2f})")
-        return {"leg_id": p.id, "event": ("early_" if early else "") + status, "settlement": S, "shares": delta_sh,
-                "strike": p.strike, "reason": reason}
+        return {**_leg_desc(p, n), "event": ("early_" if early else "") + status, "settlement": S, "shares": delta_sh,
+                "reason": reason}
 
     def pay_dividends(self, account: Account, day: date, dividends: dict[str, float]) -> list[dict]:
         """Cash dividends on the ex-date to stock positions held at the previous close
@@ -665,7 +672,7 @@ class AccountService:
                                       cash_flow=intrinsic * shares - comm - fees, realized_pnl=realized,
                                       price_source="intrinsic_at_expiry", data_quality="settlement",
                                       note=f"closed at intrinsic, settlement {S:.2f}"))
-                    events.append({"leg_id": p.id, "event": "closed_at_intrinsic", "settlement": S})
+                    events.append({**_leg_desc(p, n), "event": "closed_at_intrinsic", "settlement": S})
                 elif intrinsic >= 0.01:
                     events.append(self._exercise_leg(account, strat, p, S, day, "intrinsic_at_expiry"))
                 else:
@@ -678,7 +685,7 @@ class AccountService:
                                       multiplier=p.multiplier, cash_flow=0.0, realized_pnl=realized,
                                       price_source="expired_worthless", data_quality="settlement",
                                       note=f"settlement {S:.2f}"))
-                    events.append({"leg_id": p.id, "event": "expired", "settlement": S})
+                    events.append({**_leg_desc(p, n), "event": "expired", "settlement": S})
             self.db.flush()
             self._maybe_close_strategy(strat, through)
         self.db.commit()

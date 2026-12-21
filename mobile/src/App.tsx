@@ -8,9 +8,16 @@ import Chain from "./screens/Chain";
 import Trade from "./screens/Trade";
 import Portfolio from "./screens/Portfolio";
 import More, { History, SettingsScreen } from "./screens/More";
+import Scenario from "./screens/Scenario";
+import Simulate from "./screens/Simulate";
+import Compare from "./screens/Compare";
+import Backtest from "./screens/Backtest";
+import Risk from "./screens/Risk";
 
 const TITLES: Record<string, string> = { "/": "Options Lab", "/market": "Market", "/chain": "Option chain", "/trade": "Trade",
-  "/portfolio": "Portfolio", "/more": "More", "/history": "Trade history", "/settings": "Settings" };
+  "/portfolio": "Portfolio", "/more": "More", "/history": "Trade history", "/settings": "Settings", "/scenario": "Scenarios",
+  "/simulate": "Simulator", "/compare": "Compare", "/backtest": "Backtest", "/risk": "Risk" };
+const MORE_ROUTES = ["/more", "/history", "/settings", "/compare", "/backtest", "/risk", "/simulate", "/scenario"];
 
 const I = {
   home: <path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" />,
@@ -59,6 +66,11 @@ export default function App() {
           <Route path="/more" element={<More />} />
           <Route path="/history" element={<History />} />
           <Route path="/settings" element={<SettingsScreen onSaved={() => api.get("/market/providers").then(setProv)} />} />
+          <Route path="/scenario" element={<Scenario />} />
+          <Route path="/simulate" element={<Simulate />} />
+          <Route path="/compare" element={<Compare />} />
+          <Route path="/backtest" element={<Backtest />} />
+          <Route path="/risk" element={<Risk />} />
           <Route path="*" element={<Home />} />
         </Routes>
       </main>
@@ -67,7 +79,7 @@ export default function App() {
         <NavLink to="/market" className={({ isActive }) => (isActive || loc.pathname === "/chain" ? "on" : "")}><Icon d={I.market} />Market</NavLink>
         <NavLink to="/trade" className={({ isActive }) => (isActive ? "on" : "")}><Icon d={I.trade} />Trade</NavLink>
         <NavLink to="/portfolio" className={({ isActive }) => (isActive ? "on" : "")}><Icon d={I.portfolio} />Portfolio</NavLink>
-        <NavLink to="/more" className={({ isActive }) => (isActive || ["/history", "/settings"].includes(loc.pathname) ? "on" : "")}><Icon d={I.more} />More</NavLink>
+        <NavLink to="/more" className={({ isActive }) => (isActive || MORE_ROUTES.includes(loc.pathname) ? "on" : "")}><Icon d={I.more} />More</NavLink>
       </nav>
     </>
   );

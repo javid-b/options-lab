@@ -108,7 +108,7 @@ Legend: ✅ implemented and tested · 🟡 partially implemented (limitation sta
 | Modelled chains: listing schedule, vol-index or realised-vol ATM level, term structure, skew, BAW prices, modelled spread | ✅ | labelled MODELLED; no volume/OI; inputs shown on the chain page |
 | Real option quotes on the free cloud server | ⬜ | no free source reachable from a data centre for non-US users (see DEPLOY.md) |
 
-## Mobile app (phone interface at /m/) — stage 1
+## Mobile app (phone interface at /m/) — stages 1 and 2
 Installable web app (Add to Home Screen) served by the same backend; same API, token and data as the desktop UI.
 Shares the desktop data layer (API client, account store, formatting) and chart components.
 
@@ -123,7 +123,13 @@ Shares the desktop data layer (API client, account store, formatting) and chart 
 | Order preview and submit: fills, costs, collateral, buying power, violations, unlimited-loss acknowledgement, override, journal | ✅ | same server-side checks as desktop |
 | Portfolio: strategies and legs with marks, P&L, Greeks, flags; close leg (partial), roll leg, close strategy, add legs | ✅ | |
 | Trade history; settings: option-prices source, margin method, short-put mode, naked calls, overrides | ✅ | |
-| Scenario analysis, Monte Carlo, fast-forward, strategy comparison, backtesting, risk analysis (VaR/stress/limits) on the phone | ⬜ | stage 2; linked to the desktop pages meanwhile |
+| Scenario analysis: price/date/IV sliders, payoff at and before expiry, price × time grid with IV shift, price + vol combinations | ✅ | |
+| Monte Carlo on the draft strategy or the account: regime presets, 100–50k paths (server cap applies), seed, IV dynamics; stats, histograms, percentile fans, leg contribution, single path | ✅ | custom regime editor (segments, shocks, Markov states, Heston) is desktop-only |
+| Replay a Monte Carlo path in a fast-forward session | ✅ | |
+| Fast-forward sessions: list, create (copy account or empty), play 1x–100x, +day/week/month, next expiry, end, extend; equity and price charts; positions with close; events naming the contract | ✅ | |
+| Strategy comparison: market-view presets or chosen templates, optional draft; expected P&L, both POPs, capital, max P/L, expected shortfall, payoff overlay, rankings | ✅ | |
+| Backtesting: run rule templates with editable DTE, delta, profit target, stop, exit DTE, contracts, period, capital, IV proxy; saved runs; full result view | ✅ | rule builder (entry filters, custom legs), rule comparison and optimisation/walk-forward are desktop-only |
+| Portfolio risk: limits status, beta-weighted delta, VaR/ES 1/horizon/10 days + histogram, correlated stress, historical replays, betas | ✅ | risk-limit editing is desktop-only |
 | Native iOS/Android store apps | ⬜ | possible later by wrapping /m/ (e.g. Capacitor); Apple charges a developer fee |
 
 ## Known limitations

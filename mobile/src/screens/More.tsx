@@ -4,10 +4,19 @@ import { api, getToken, setToken } from "@shared/lib/api";
 import { useApp, useAsync } from "@shared/lib/store";
 import { Err, Loading, Seg, cls, money, num } from "../ui";
 
-// Desktop pages not yet adapted for the phone (next mobile stage). They are fully available in the desktop version.
+const TOOLS = [
+  ["/scenario", "Scenario analysis", "Price × time × volatility what-ifs for the draft strategy"],
+  ["/simulate?tab=mc", "Monte Carlo", "Distribution of outcomes for the draft strategy or the account"],
+  ["/simulate?tab=ff", "Fast-forward sessions", "Move a simulated market day by day with your positions"],
+  ["/compare", "Strategy comparison", "Rank strategies for a market view"],
+  ["/backtest", "Backtesting", "Run rule templates on history (reconstructed prices)"],
+  ["/risk", "Portfolio risk", "VaR / ES, stress tests, historical scenarios, limits"],
+];
+// Still desktop-only (complex editors that need a large screen).
 const DESKTOP_ONLY = [
-  ["Scenario analysis", "/scenarios"], ["Monte Carlo & fast-forward simulator", "/simulator"], ["Strategy comparison", "/compare"],
-  ["Backtesting & optimisation", "/backtest"], ["Portfolio risk analysis (VaR, stress, limits)", "/portfolio"],
+  ["Backtest rule builder, rule comparison, optimisation & walk-forward", "/backtest"],
+  ["Custom market regimes (segments, shocks, Markov states, Heston)", "/simulator"],
+  ["Risk limits editor, data providers, pricing & commission settings", "/settings"],
 ];
 
 const goDesktop = (path = "/") => { try { localStorage.setItem("options-lab.ui", "desktop"); } catch { /* storage unavailable */ } window.location.href = path; };
@@ -20,8 +29,14 @@ export default function More() {
         <Link className="item" to="/settings"><div><div className="t1">Settings</div><div className="t2">Option prices source, account rules</div></div><span className="r muted">›</span></Link>
       </div>
       <div className="card">
-        <h2>In the desktop version</h2>
-        <div className="small sec mb">Not yet adapted for the phone. They open the full desktop page (best on a larger screen).</div>
+        <h2>Research & risk</h2>
+        <div className="list">
+          {TOOLS.map(([p, n, d]) => <Link key={p} className="item" to={p}><div><div className="t1">{n}</div><div className="t2">{d}</div></div><span className="r muted">›</span></Link>)}
+        </div>
+      </div>
+      <div className="card">
+        <h2>Desktop only</h2>
+        <div className="small sec mb">Large editors that open the desktop page (best on a larger screen).</div>
         <div className="list">
           {DESKTOP_ONLY.map(([n, p]) => (
             <div key={p + n} className="item" onClick={() => goDesktop(p)}><div className="t1">{n}</div><span className="r muted">↗</span></div>

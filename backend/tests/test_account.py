@@ -157,6 +157,10 @@ def test_expiration_exercise_assignment_and_worthless(env):
     ev = svc.process_expirations(acct, EXP, lambda s, d: 104.0)
     kinds = sorted(e["event"] for e in ev)
     assert kinds == ["assigned", "assigned", "exercised", "expired"]
+    # every settlement event identifies the contract (shown in session event lists)
+    desc = sorted((e["event"], e["side"], e["option_type"], e["strike"], e["quantity"], e["symbol"]) for e in ev)
+    assert desc == [("assigned", "sell", "call", 102, 1, "XYZ"), ("assigned", "sell", "put", 106, 1, "XYZ"),
+                    ("exercised", "buy", "call", 95, 1, "XYZ"), ("expired", "buy", "put", 90, 1, "XYZ")]
     # Cash: +100 sh at 95 (-9500), covered call delivers 100 sh at 102 (+10200), put assigned buys at 106 (-10600)
     assert acct.cash == pytest.approx(cash_before - 9500 + 10200 - 10600)
     pf = identity(env)
@@ -179,7 +183,7 @@ def test_close_at_intrinsic_policy(env):
     acct.clock_date = EXP
     env["clock"]["today"] = EXP
     ev = svc.process_expirations(acct, EXP, lambda s, d: 101.0)
-    assert ev[0]["event"] == "closed_at_intrinsic"
+    assert ev[0]["event"] == "closed_at_intrinsic" and ev[0]["strike"] == 95 and ev[0]["side"] == "buy"
     pf = identity(env)
     assert pf["strategies"] == []
 
