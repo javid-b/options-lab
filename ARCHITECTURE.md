@@ -194,7 +194,15 @@ Responses carry quality `modelled` and the parameters used (`model`), shown on t
 marks and P&L on such chains are therefore model-based. The Simulated provider keeps its own model and ignores this
 setting.
 
-## 10. Market data providers (pricing re-checked December 2026)
+## 10. Phone interface (`mobile/`, served at `/m/`)
+A second React app built with base `/m/`. It imports `@shared/*` from `frontend/src` (API client, account/draft store,
+formatting, chart components, sign-in gate), so the phone and desktop interfaces cannot compute or label anything
+differently: all numbers come from the same API endpoints. FastAPI serves `mobile/dist` at `/m/` (SPA fallback,
+`no-cache` on the shell, files confined to the dist folder) before the desktop catch-all. The service worker caches
+only the app shell; `/api` requests always go to the server. Account selection and the strategy draft are kept per
+device in browser storage.
+
+## 11. Market data providers (pricing re-checked December 2026)
 
 | Provider | Stocks/ETFs | Option chains | Greeks/IV | History | Cost | Notes |
 |---|---|---|---|---|---|---|

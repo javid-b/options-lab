@@ -92,3 +92,19 @@ def test_json_serializer_is_strict():
     import numpy as np
     out = json.loads(json_serializer({"a": float("nan"), "b": [np.float64(1.5), float("-inf")], "c": np.int64(3)}))
     assert out == {"a": None, "b": [1.5, None], "c": 3}
+
+
+def test_mobile_app_served_and_confined(client):
+    from app.config import MOBILE_DIST
+    if not MOBILE_DIST.exists():
+        pytest.skip("mobile app not built")
+    r = client.get("/m/")
+    assert r.status_code == 200 and "Options Lab" in r.text and r.headers.get("cache-control") == "no-cache"
+    assert client.get("/m/portfolio").text == r.text                      # client-side routes -> app shell
+    assert client.get("/m/manifest.webmanifest").json()["start_url"] == "/m/"
+    assert client.get("/m/sw.js").status_code == 200
+    # path traversal cannot read files outside the built app
+    leak = client.get("/m/..%2f..%2fbackend%2fapp%2fconfig.py")
+    assert leak.status_code == 200 and "API_TOKEN" not in leak.text
+    # the shell needs no token; the API still does
+    assert client.get("/api/accounts").status_code == 401

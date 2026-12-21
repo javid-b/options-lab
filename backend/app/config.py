@@ -41,6 +41,7 @@ API_VERSION = "1.0"
 CACHE_PATH = DATA_DIR / "market_cache.db"
 SECRETS_FALLBACK = DATA_DIR / "secrets.json"
 FRONTEND_DIST = PROJECT_DIR / "frontend" / "dist"
+MOBILE_DIST = PROJECT_DIR / "mobile" / "dist"
 
 DEFAULT_SETTINGS = {
     "market_data": {

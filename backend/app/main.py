@@ -10,13 +10,14 @@ import logging
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import RedirectResponse
 from fastapi.staticfiles import StaticFiles
 
 from .api.backtest_routes import router as backtest_router
 from .api.routes import router
 from .api.state import AppState, clean
 from . import config
-from .config import FRONTEND_DIST
+from .config import FRONTEND_DIST, MOBILE_DIST
 from .marketdata.base import AuthError, ProviderError, RateLimited, SymbolNotFound
 from .portfolio.account import OrderRejected
 
@@ -106,15 +107,31 @@ def create_app(state: AppState | None = None, api_token: str | None = None,
                            "max_optimize_combos": config.MAX_OPTIMIZE_COMBOS},
                 "keys_from_env_only": config.KEYS_FROM_ENV_ONLY}
 
+    NO_CACHE = {"Cache-Control": "no-cache"}   # app shell & service worker: always revalidate so updates arrive
+
+    if config.SERVE_FRONTEND and MOBILE_DIST.exists():
+        # Phone interface (installable web app). Registered before the desktop catch-all.
+        @app.get("/m")
+        def mobile_root():
+            return RedirectResponse("/m/")
+
+        @app.get("/m/{path:path}")
+        def mobile(path: str):
+            f = (MOBILE_DIST / path).resolve()
+            if path and f.is_file() and MOBILE_DIST.resolve() in f.parents:
+                hashed = path.startswith("assets/")
+                return FileResponse(f, headers=None if hashed else NO_CACHE)
+            return FileResponse(MOBILE_DIST / "index.html", headers=NO_CACHE)
+
     if config.SERVE_FRONTEND and FRONTEND_DIST.exists():
         app.mount("/assets", StaticFiles(directory=FRONTEND_DIST / "assets"), name="assets")
 
         @app.get("/{path:path}")
         def spa(path: str):
-            f = FRONTEND_DIST / path
-            if path and f.is_file():
+            f = (FRONTEND_DIST / path).resolve()
+            if path and f.is_file() and FRONTEND_DIST.resolve() in f.parents:
                 return FileResponse(f)
-            return FileResponse(FRONTEND_DIST / "index.html")
+            return FileResponse(FRONTEND_DIST / "index.html", headers=NO_CACHE)
     return app
 
 

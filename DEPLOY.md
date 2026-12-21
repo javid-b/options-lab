@@ -79,7 +79,14 @@ Provider keys (Tradier, Massive, ...) are set as environment variables on the se
 | `OPTIONS_LAB_SERVE_FRONTEND` | `0` for an API-only server |
 | `OPTIONS_LAB_API_DOCS` | `0` hides `/docs` and `/openapi.json` |
 
-## For the mobile app
+## Phone app
+Open `https://<your-service>.onrender.com/m/` on the phone (phones opening the main address are sent there), sign in
+with the same access token, then install it:
+* iPhone (Safari): Share → **Add to Home Screen**.
+* Android (Chrome): menu ⋮ → **Install app** / **Add to Home screen**.
+It opens full-screen like an app and uses the same accounts and positions as the desktop version.
+
+## For a separate mobile client (API details)
 * Base URL: `https://<your-service>.onrender.com/api`, header `Authorization: Bearer <token>`.
 * `GET /api/meta` (no token) returns the API version, whether a token is required and the server's compute caps.
 * The full API description is at `/openapi.json` (interactive at `/docs`).

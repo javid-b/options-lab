@@ -1,4 +1,4 @@
-# Options Lab backend (+ the desktop web UI) as one container.
+# Options Lab backend + desktop web UI (/) + phone web app (/m/) as one container.
 # Build:  docker build -t options-lab .
 # Run:    docker run -p 8000:8000 -e OPTIONS_LAB_API_TOKEN=change-me options-lab
 
@@ -8,6 +8,15 @@ WORKDIR /web
 COPY frontend/package.json frontend/package-lock.json ./
 RUN npm ci --no-audit --no-fund
 COPY frontend/ ./
+RUN npm run build
+
+# --- 1b. build the phone interface (shares frontend/src/lib and charts) ----------
+FROM node:20-slim AS mobile
+WORKDIR /build/mobile
+COPY mobile/package.json mobile/package-lock.json ./
+RUN npm ci --no-audit --no-fund
+COPY frontend/src /build/frontend/src
+COPY mobile/ ./
 RUN npm run build
 
 # --- 2. Python API ---------------------------------------------------------------
@@ -20,6 +29,7 @@ COPY backend/requirements.txt backend/requirements.txt
 RUN pip install -r backend/requirements.txt
 COPY backend/ backend/
 COPY --from=web /web/dist frontend/dist
+COPY --from=mobile /build/mobile/dist mobile/dist
 RUN useradd --create-home appuser && mkdir -p /app/data && chown -R appuser /app
 USER appuser
 WORKDIR /app/backend

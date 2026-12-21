@@ -67,12 +67,17 @@ python -m venv .venv
 Back up by copying the `data/` folder. Override its location with `OPTIONS_LAB_DATA=/path`.
 PostgreSQL: set `OPTIONS_LAB_DB_URL=postgresql+psycopg://user:pass@host/db` and `pip install psycopg[binary]`.
 
-## 5. Publishing online
+## 5. Phone app
+The same server also serves a phone interface at `/m/` (installable from the browser: "Add to Home Screen").
+Phones that open the main address are redirected there. Source: `mobile/` (React + TypeScript, shares
+`frontend/src/lib` and the chart components). Build: `cd mobile && npm install && npm run build`.
+
+## 6. Publishing online
 
 The backend can run on a server so that the desktop web UI and a mobile app share one portfolio. See
 `DEPLOY.md` (Render free web service + Neon free Postgres, Docker image, access token, compute caps).
 
-## 6. Tests
+## 7. Tests
 
 ```bash
 ./run_tests.sh          # or: cd backend && python -m pytest tests/
@@ -84,7 +89,7 @@ a no-look-ahead check, metrics against hand calculations, the optimiser/walk-for
 early exercise/assignment, margin methods, VaR against the delta-normal closed form, risk limits, regime switching,
 IV surface dynamics, token auth/CORS/compute caps for hosting, and end-to-end API flows.
 
-## 7. Developing the frontend
+## 8. Developing the frontend
 
 ```bash
 cd frontend
@@ -93,7 +98,7 @@ npm run dev        # http://localhost:5173, proxies /api to the backend on :8000
 npm run build      # writes frontend/dist, served by the backend
 ```
 
-## 8. Important limitations
+## 9. Important limitations
 
 * All probabilities are **model estimates** under stated assumptions, not forecasts.
 * Option prices in scenarios, simulations and fast-forward sessions are **theoretical** (risk-neutral model at the

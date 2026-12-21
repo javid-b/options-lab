@@ -50,6 +50,8 @@ function TopBar() {
         </span>
       )}
       <span className="muted" style={{ fontSize: 11 }}>Virtual money only · not a brokerage</span>
+      <a href="/m/" style={{ fontSize: 11, color: "var(--accent)" }}
+        onClick={() => { try { localStorage.setItem("options-lab.ui", "mobile"); } catch { /* storage unavailable */ } }}>Phone version</a>
       {getToken() && <button className="ghost" title="Forget the access token stored in this browser"
         onClick={() => { setToken(""); window.location.reload(); }}>Sign out</button>}
     </div>

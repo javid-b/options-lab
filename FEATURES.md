@@ -108,6 +108,24 @@ Legend: ✅ implemented and tested · 🟡 partially implemented (limitation sta
 | Modelled chains: listing schedule, vol-index or realised-vol ATM level, term structure, skew, BAW prices, modelled spread | ✅ | labelled MODELLED; no volume/OI; inputs shown on the chain page |
 | Real option quotes on the free cloud server | ⬜ | no free source reachable from a data centre for non-US users (see DEPLOY.md) |
 
+## Mobile app (phone interface at /m/) — stage 1
+Installable web app (Add to Home Screen) served by the same backend; same API, token and data as the desktop UI.
+Shares the desktop data layer (API client, account store, formatting) and chart components.
+
+| Feature | Status | Notes |
+|---|---|---|
+| Install as app (manifest, icons, standalone display), sign-in with access token, offline banner | ✅ | service worker caches the app shell only; prices/positions are never cached |
+| Phones opening the desktop URL are sent to /m/; "Desktop version" / "Phone version" links remember the choice | ✅ | |
+| Home: equity, P&L, buying power, collateral, max loss, portfolio Greeks, open strategies, recent trades | ✅ | |
+| Market: search, quote with data label, price history 1M–5Y, ATM IV | ✅ | |
+| Option chain: expirations, calls/puts, strike range, Greeks, tap strike → buy/sell into the strategy | ✅ | |
+| Trade: templates, editable legs (type/side/qty/expiration/listed strike), natural/mid pricing, payoff chart, max P/L, breakevens, model POP, Greeks, collateral | ✅ | manual entry prices only on desktop |
+| Order preview and submit: fills, costs, collateral, buying power, violations, unlimited-loss acknowledgement, override, journal | ✅ | same server-side checks as desktop |
+| Portfolio: strategies and legs with marks, P&L, Greeks, flags; close leg (partial), roll leg, close strategy, add legs | ✅ | |
+| Trade history; settings: option-prices source, margin method, short-put mode, naked calls, overrides | ✅ | |
+| Scenario analysis, Monte Carlo, fast-forward, strategy comparison, backtesting, risk analysis (VaR/stress/limits) on the phone | ⬜ | stage 2; linked to the desktop pages meanwhile |
+| Native iOS/Android store apps | ⬜ | possible later by wrapping /m/ (e.g. Capacitor); Apple charges a developer fee |
+
 ## Known limitations
 * 0DTE options are valued with a quarter-day remaining for IV and Greeks.
 * American Greeks are finite differences on BAW (or read from the tree for the binomial model).
