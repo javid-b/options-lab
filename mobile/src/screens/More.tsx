@@ -44,6 +44,8 @@ export default function More() {
         </div>
       </div>
       <div className="card list">
+        {navigator.userAgent.includes("OptionsLabAndroid") && <a className="item" href="optionslab://settings" style={{ color: "inherit", textDecoration: "none" }}>
+          <div><div className="t1">App settings</div><div className="t2">Server address used by the Android app</div></div><span className="r muted">›</span></a>}
         <div className="item" onClick={() => goDesktop("/")}><div className="t1">Open desktop version</div><span className="r muted">↗</span></div>
         {getToken() && <div className="item" onClick={() => { setToken(""); window.location.reload(); }}><div className="t1 neg">Sign out</div>
           <span className="r tiny muted">forgets the access token on this device</span></div>}

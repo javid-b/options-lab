@@ -1,0 +1,48 @@
+plugins {
+    id 'com.android.application'
+}
+
+// Server the app opens. Can also be changed inside the app (offline screen, or More -> App settings).
+def defaultServer = System.getenv("OPTIONS_LAB_SERVER") ?: "https://options-lab-api-cb8v.onrender.com"
+// Each CI build gets a higher version code so a new APK installs over the old one.
+def buildNumber = (System.getenv("GITHUB_RUN_NUMBER") ?: "1") as int
+
+android {
+    namespace 'app.optionslab.mobile'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'app.optionslab.mobile'
+        minSdk 24
+        targetSdk 34
+        versionCode buildNumber
+        versionName "1.0.${buildNumber}"
+        buildConfigField "String", "DEFAULT_SERVER", "\"${defaultServer}\""
+    }
+
+    buildFeatures { buildConfig true }
+
+    // Personal side-loading key (kept in the private repository). Android only installs an update when it is
+    // signed with the same key as the installed app. Not intended for Google Play.
+    signingConfigs {
+        release {
+            storeFile file('../keystore/optionslab.p12')
+            storeType 'pkcs12'
+            storePassword 'optionslab-sideload'
+            keyAlias 'optionslab'
+            keyPassword 'optionslab-sideload'
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.release
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
